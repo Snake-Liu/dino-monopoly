@@ -357,3 +357,8 @@ const previewMatch = createMatch({
 sceneManager.loadMatch(previewMatch);
 sceneManager.setCameraMode('overview');
 hud.renderSetupModal(loadSavedMatchState());
+
+window.addEventListener('pagehide', () => {
+  sound.dispose();
+  deviceDisplay.dispose();
+});

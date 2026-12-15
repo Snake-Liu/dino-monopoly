@@ -62,6 +62,14 @@ export class SoundEngine {
     }
   }
 
+  public dispose(): void {
+    this.stopBgm();
+    if (this.ctx) {
+      void this.ctx.close().catch(() => {});
+      this.ctx = null;
+    }
+  }
+
   private playTone(
     freq: number,
     duration: number,
