@@ -173,8 +173,8 @@ async function playTurnLogs(
         const p = finalState.players.find((pl) => pl.id === log.playerId);
         sound.playMud();
         sceneManager.setPlayerMood(log.playerId, 'stun');
-        hud.showToast(`🟤 ${p?.name ?? ''} 還在泥沼裡掙扎，本回合暫停！`, 1900);
-        await delay(1400);
+        hud.showToast(`🟤 ${p?.name ?? ''} 還在泥沼裡掙扎，本回合暫停！`, 3600);
+        await delay(2600);
         sceneManager.setPlayerMood(log.playerId, 'idle');
         break;
       }
@@ -186,11 +186,14 @@ async function playTurnLogs(
         await sceneManager.playDiceRoll(log.playerId, log.dieValue);
         if (gen !== matchGeneration) return false;
         const bonusTxt = log.catchUpBonus > 0 ? ` + 順風 ${log.catchUpBonus}` : '';
-        hud.showToast(`🎲 ${p?.name ?? ''} 擲出 ${log.dieValue} 點${bonusTxt}！`, 1800);
+        hud.showToast(`🎲 ${p?.name ?? ''} 擲出 ${log.dieValue} 點${bonusTxt}！`, 3600);
+        await delay(500);
+        if (gen !== matchGeneration) return false;
         await sceneManager.animateHopPath(log.playerId, log.from, log.to, (step) => {
           sound.playHop(step);
         });
         sceneManager.hideDice();
+        await delay(450);
         break;
       }
 
@@ -198,12 +201,13 @@ async function playTurnLogs(
         const p = finalState.players.find((pl) => pl.id === log.playerId);
         sound.playBoost();
         const label = log.tileType === 'shortcut' ? '🚀 叢林滑索捷徑' : '💨 翼龍加速風道';
-        hud.showToast(`⚡ 連鎖觸發！${p?.name ?? ''} 踩到${label} +${log.delta} 步！`, 2100);
-        await delay(350);
+        hud.showToast(`⚡ 連鎖觸發！${p?.name ?? ''} 踩到${label} +${log.delta} 步！`, 4200);
+        await delay(950);
         if (gen !== matchGeneration) return false;
         await sceneManager.animateHopPath(log.playerId, log.from, log.to, (step) => {
           sound.playHop(step);
         });
+        await delay(500);
         break;
       }
 
@@ -211,8 +215,8 @@ async function playTurnLogs(
         const p = finalState.players.find((pl) => pl.id === log.playerId);
         sound.playMud();
         sceneManager.setPlayerMood(log.playerId, 'stun');
-        hud.showToast(`🟤 ${p?.name ?? ''} 踩進沼澤泥沼，下回合暫停一次！`, 2100);
-        await delay(900);
+        hud.showToast(`🟤 ${p?.name ?? ''} 踩進沼澤泥沼，下回合暫停一次！`, 4000);
+        await delay(2000);
         sceneManager.setPlayerMood(log.playerId, 'idle');
         break;
       }
@@ -232,19 +236,20 @@ async function playTurnLogs(
             sound.playHop(step);
           });
         }
+        await delay(600);
         break;
       }
 
       case 'chainStoppedRevisited': {
-        hud.showToast('🛡️ 回到本回合已觸發過的步格，連鎖結束！', 1700);
-        await delay(800);
+        hud.showToast('🛡️ 回到本回合已觸發過的步格，連鎖結束！', 3400);
+        await delay(1800);
         break;
       }
 
       case 'finished': {
         sound.playVictory();
         sceneManager.showPodiumCelebration(log.standings);
-        await delay(1400);
+        await delay(2600);
         if (gen !== matchGeneration) return false;
         hud.showPodiumModal(log.standings, finalState.trackLength);
         break;
@@ -294,8 +299,8 @@ async function promptPendingChoice(): Promise<void> {
 
   sound.playChance();
   if (player.isAI) {
-    hud.showToast(`🤖 ${player.name} 正在思考機會卡抉擇...`, 1200);
-    await delay(950);
+    hud.showToast(`🤖 ${player.name} 正在思考機會卡抉擇...`, 2200);
+    await delay(1900);
     if (gen !== matchGeneration || !currentMatch?.pendingChoice) return;
     const choiceId = chooseBestAIOption(currentMatch, pending.card);
     await handleChoiceSelection(choiceId);
@@ -336,7 +341,7 @@ function scheduleAIIfNeeded(): void {
 
   aiTimer = window.setTimeout(() => {
     void handleRollAction();
-  }, 850);
+  }, 1700);
 }
 
 function delay(ms: number): Promise<void> {

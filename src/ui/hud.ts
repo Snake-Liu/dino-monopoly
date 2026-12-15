@@ -88,7 +88,7 @@ export class GameHUD {
     }
   }
 
-  public showToast(message: string, durationMs = 2400): void {
+  public showToast(message: string, durationMs = 4200): void {
     if (!this.toastEl) return;
     this.toastEl.textContent = message;
     this.toastEl.classList.add('visible');
@@ -376,7 +376,7 @@ export class GameHUD {
         });
       } else {
         overlay.querySelector('#btn-event-ok')?.addEventListener('click', finish);
-        window.setTimeout(finish, 2500);
+        window.setTimeout(finish, 5000);
       }
 
       this.modalLayer.appendChild(overlay);

@@ -62,13 +62,14 @@ export class SceneManager {
   }
 
   private setupLights(): void {
-    const hemi = new THREE.HemisphereLight(0xfff6e5, 0x2d5a3c, 0.95);
+    const hemi = new THREE.HemisphereLight(0xfff8eb, 0x2d5a3c, 1.0);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff1d0, 1.35);
+    const sun = new THREE.DirectionalLight(0xfff1d0, 1.4);
     sun.position.set(45, 70, 35);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0005;
     sun.shadow.camera.near = 5;
     sun.shadow.camera.far = 260;
     const d = 75;
@@ -77,6 +78,11 @@ export class SceneManager {
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
     this.scene.add(sun);
+
+    // Soft cool rim light so vinyl characters & smooth dinos pop cleanly on TV
+    const rim = new THREE.DirectionalLight(0xbae6fd, 0.45);
+    rim.position.set(-40, 35, -35);
+    this.scene.add(rim);
   }
 
   private handleResize = (): void => {
@@ -212,13 +218,13 @@ export class SceneManager {
     if (totalSteps > 8) {
       const start = this.world.tileVisuals[fromTile].position.clone();
       const end = this.world.tileVisuals[toTile].position.clone();
-      const duration = 680;
-      await this.animateArc(rig, start, end, 4.5, duration);
+      const duration = 1250;
+      await this.animateArc(rig, start, end, 4.8, duration);
       onStep?.(totalSteps);
       return;
     }
 
-    const stepMs = totalSteps > 4 ? 170 : 210;
+    const stepMs = totalSteps > 4 ? 340 : 420;
     for (let s = 1; s <= totalSteps; s++) {
       const prevIdx = fromTile + (s - 1) * dir;
       const nextIdx = fromTile + s * dir;
@@ -407,22 +413,22 @@ export class SceneManager {
         lantern.rotation.z = Math.sin(this.elapsed * 2.2 + lantern.position.x) * 0.14;
       }
       for (const bird of this.world.pteranodons) {
-        const u = bird.userData as {
-          orbitCenter: THREE.Vector3;
-          radius: number;
-          speed: number;
-          phase: number;
-          height: number;
-        };
-        const a = this.elapsed * u.speed + u.phase;
-        const nx = u.orbitCenter.x + Math.cos(a) * u.radius;
-        const nz = u.orbitCenter.z + Math.sin(a) * u.radius;
-        bird.position.set(nx, u.height + Math.sin(this.elapsed * 2 + u.phase) * 0.8, nz);
-        bird.lookAt(
-          u.orbitCenter.x + Math.cos(a + 0.1) * u.radius,
-          bird.position.y,
-          u.orbitCenter.z + Math.sin(a + 0.1) * u.radius
+        const a = this.elapsed * bird.speed + bird.phase;
+        const nx = bird.orbitCenter.x + Math.cos(a) * bird.radius;
+        const nz = bird.orbitCenter.z + Math.sin(a) * bird.radius;
+        bird.group.position.set(nx, bird.height + Math.sin(this.elapsed * 2 + bird.phase) * 0.8, nz);
+        bird.group.lookAt(
+          bird.orbitCenter.x + Math.cos(a + 0.1) * bird.radius,
+          bird.group.position.y,
+          bird.orbitCenter.z + Math.sin(a + 0.1) * bird.radius
         );
+        const flap = Math.sin(this.elapsed * 6.5 + bird.phase) * 0.42;
+        bird.leftWing.rotation.z = flap;
+        bird.rightWing.rotation.z = -flap;
+      }
+      for (const dino of this.world.dinos) {
+        dino.head.rotation.y = Math.sin(this.elapsed * 1.4 + dino.phase) * 0.22;
+        dino.head.rotation.x = Math.sin(this.elapsed * 2.1 + dino.phase) * 0.08;
       }
     }
 

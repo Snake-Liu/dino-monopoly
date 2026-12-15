@@ -83,7 +83,7 @@ export class Dice3D {
   public readonly mesh: THREE.Mesh;
   private isRolling = false;
   private rollElapsed = 0;
-  private rollDuration = 0.95;
+  private rollDuration = 1.35;
   private startEuler = new THREE.Euler();
   private endEuler = new THREE.Euler();
   private basePosition = new THREE.Vector3();
@@ -162,7 +162,7 @@ export class Dice3D {
       const done = this.resolveRoll;
       this.resolveRoll = null;
       if (done) {
-        window.setTimeout(done, 260);
+        window.setTimeout(done, 650);
       }
     }
   }
